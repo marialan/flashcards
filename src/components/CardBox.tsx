@@ -1,12 +1,10 @@
 import './CardBox.css'
 import type { Ref, MouseEventHandler } from 'react'
-import { useState, useCallback } from 'react'
 import type { Flashcard } from '../data/deck'
 import type { CardTransition } from '../hooks/useCardTransition'
 import type { Sticker as StickerType } from '../data/stickers'
 import type { StickerPosition } from '../utils/stickerPlacement'
 import Sticker from './Sticker'
-import ParticleBurst from './ParticleBurst'
 
 interface CardBoxProps {
   card: Flashcard
@@ -35,31 +33,16 @@ function CardBox({
   stickerPosition,
   onStickerCollected,
 }: CardBoxProps) {
-  const [showParticles, setShowParticles] = useState(false)
-
-  const handleStickerCentered = useCallback(() => {
-    setShowParticles(true)
-  }, [])
-
-  const handleCardClick = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    // Don't flip if a sticker was clicked
-    const target = e.target as HTMLElement
-    if (target.closest('.sticker')) {
-      return
-    }
-    onFlip(e)
-  }, [onFlip])
-
   return (
-    <>
+    <div className="card-main" data-transition={transition ?? undefined}>
       <button
         ref={buttonRef}
         type="button"
-        className="card-box card-main"
+        className="card-box"
         aria-label={face === 'image' ? 'Show word' : 'Show picture'}
         aria-pressed={face === 'word'}
         data-transition={transition ?? undefined}
-        onClick={handleCardClick}
+        onClick={onFlip}
       >
         <div
           ref={flipperRef}
@@ -88,23 +71,15 @@ function CardBox({
             {card.target_word}
           </div>
         </div>
-        {face === 'word' && activeSticker && stickerPosition && (
-          <Sticker
-            sticker={activeSticker}
-            position={stickerPosition}
-            onPeelComplete={handleStickerCentered}
-            onCollect={onStickerCollected}
-          />
-        )}
       </button>
-      {showParticles && activeSticker && (
-        <ParticleBurst 
-          x={window.innerWidth / 2} 
-          y={window.innerHeight / 2}
-          onComplete={() => setShowParticles(false)}
+      {face === 'word' && activeSticker && stickerPosition && (
+        <Sticker
+          sticker={activeSticker}
+          position={stickerPosition}
+          onCollect={onStickerCollected}
         />
       )}
-    </>
+    </div>
   )
 }
 

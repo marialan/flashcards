@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { renderHook, act, waitFor } from '@testing-library/react'
 import { useStickerCollection } from './useStickerCollection'
 
 describe('useStickerCollection', () => {
@@ -104,6 +104,27 @@ describe('useStickerCollection', () => {
     expect(result.current.collectedIds.has('sticker-1')).toBe(true)
     expect(result.current.collectedIds.has('sticker-2')).toBe(true)
     expect(result.current.flipsSinceLastSticker).toBe(5)
+  })
+
+  it('loads saved collection when the storage key becomes available', async () => {
+    const storageKey = 'test-key'
+    localStorage.setItem(storageKey, JSON.stringify({
+      schema_version: 1,
+      collectedStickerIds: ['sticker-1'],
+      flipsSinceLastSticker: 3,
+    }))
+
+    const initialProps: { key: string | null } = { key: null }
+    const { result, rerender } = renderHook(
+      ({ key }: { key: string | null }) => useStickerCollection(key),
+      { initialProps },
+    )
+    rerender({ key: storageKey })
+
+    await waitFor(() => {
+      expect(result.current.collectedIds.has('sticker-1')).toBe(true)
+      expect(result.current.flipsSinceLastSticker).toBe(3)
+    })
   })
 
   it('handles missing storage key gracefully', () => {

@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | **Title** | Flashcards - Test Specification |
-| **Status** | Approved - version 0.2.1; release checks remain blocked or outstanding as marked |
-| **Version** | 0.2.1 |
-| **Last updated** | 2026-11-04 |
+| **Status** | Approved - version 0.4.0; release checks remain blocked or outstanding as marked |
+| **Version** | 0.4.0 |
+| **Last updated** | 2026-11-23 |
 | **Owner/Author** | Maria Lande (with Copilot) |
 
-> Product authority: [PRD](PRD.md), approved version 1.1.1.
-> Behavior authority: [DEVSPEC](DEVSPEC.md), approved version 0.3.0.
-> Presentation authority: [UISPEC](UISPEC.md), approved version 0.1.5.
+> Product authority: [PRD](PRD.md), approved version 1.2.0.
+> Behavior authority: [DEVSPEC](DEVSPEC.md), approved version 0.5.0.
+> Presentation authority: [UISPEC](UISPEC.md), approved version 0.3.0.
 > Container checks derive from the [integration contract](../third-party-game-spec.md),
 > version 1.8, especially section 7. Tests verify those sources; they do not
 > independently invent behavior or settle their open decisions.
@@ -100,7 +100,8 @@ request count, stop/play calls, or failure state rather than a screenshot alone.
 | TEST-014 | PRD-005, PRD-007; DEV-011 | Built `file:` entry runs in agreed WebViews with no external requests, root-relative assets, runtime CDN code, service workers, or shipped source maps; Vite base is relative. | Artifact audit + device |
 | TEST-015 | PRD-007; DEV-012 | Absent bridge makes zero post attempts; throwing bridge only warns locally. Approved envelope uses fresh UUID v4, exact field semantics, safe data, UTC time, the pre-CMS `sub_app_id` (currently `flashcard`, reconfirm before upload), and empty missing user ID. Session events omit options. UTF-8 byte size respects 64 KB; no batching/retry/network. | Blocked: reporting semantics and Curious Learning approval |
 | TEST-016 | PRD-007; DEV-012, DEC-008 | Each approved milestone emits exactly once; repeated flip/swipe/replay emits nothing by itself; approved summary operations are correct. Native logs receive events and replayed payload IDs deduplicate. | Blocked: reporting semantics and container access |
-| TEST-017 | PRD-005, PRD-006, PRD-007; DEV-013, DEC-007 | Selected Layout A archives use `flashcard-core.zip` with root entry and no `lang/`, plus `flashcard-lang-english.zip` with only the English deck/audio; extraction has no overlaps, and the installed language lookup selects the correct deck. | Archive audit + Chromium `file:`; actual target WebView and approved release content remain outstanding |
+| TEST-017 | PRD-005, PRD-006, PRD-007, PRD-008; DEV-013, DEV-014, DEC-007 | Selected Layout A archives use `flashcard-core.zip` with root entry and no `lang/`, plus `flashcard-lang-english.zip` with the English deck/audio and sticker manifest/SVGs; extraction has no overlaps, all sticker image references exist, and the installed language lookup selects the correct deck. | Archive audit + Chromium `file:`; actual target WebView and approved release content remain outstanding |
+| TEST-030 | PRD-008; DEV-014; UI-009, UI-AC-007 | The offline language package loads a validated local sticker pool; an awarded sticker renders with non-zero image dimensions within the card and can overlap the target word, can be collected in two activations, and its collection count persists for the same container user. Invalid or missing sticker assets are diagnosed without blocking flashcard use. | Unit + package + browser |
 
 ## 5. UI and accessibility matrix
 
@@ -109,10 +110,10 @@ request count, stop/play calls, or failure state rather than a screenshot alone.
 | TEST-018 | PRD-003, PRD-004; UI-001, UI-003 | At 320 x 568, 568 x 320, 768 x 1024, and 1024 x 768 CSS px, one full card and usable 48 px neighbor regions fit without overlapping controls, safe-area clipping, or horizontal page scroll; one-card exception holds. | Browser + device |
 | TEST-019 | PRD-001, PRD-004; UI-002 | Images retain aspect ratio/meaningful content; long/Unicode words remain intact, readable, and untruncated; face dimensions remain stable. At 200% text zoom, all content/actions remain reachable. | Browser + manual content review |
 | TEST-020 | PRD-004; UI-005, UI-006 | Loading, unavailable, image failure, and audio failure expose truthful accessible statuses; no raw stack/identity; image face does not expose hidden word; inactive faces/preview imagery are absent from accessibility tree. | Component + screen reader |
-| TEST-021 | PRD-002, PRD-003, PRD-004; UI-004, UI-006, UI-AC-004 | Tab order is coherent; Enter/Space act exactly once; arrows work only within carousel; replay is not nested in flip. Focus survives navigation and status announcements do not duplicate pronunciation. | Browser + screen reader |
-| TEST-022 | PRD-004; UI-001, UI-007 | Targets at least 48 x 48 px, distinct controls separated at least 8 px, text contrast 4.5:1 normal/3:1 large, meaningful UI/focus 3:1. Focus is visible/unclipped; errors/actions have non-color cues. | Measurements + manual |
-| TEST-023 | PRD-002, PRD-003, PRD-004; UI-008, UI-AC-004 | Normal flip/slide duration is 200 ms each within timer/render tolerance recorded by the test. Reduced-motion mode removes spatial animation, commits state, preserves audio semantics, and never leaves controls locked. | Browser |
-| TEST-024 | PRD-004; UI-AC-001, UI-AC-002, UI-AC-003, UI-AC-004, UI-AC-005, UI-AC-006 | Execute all six UI scenarios with actual pointer and keyboard input, including selected DEC-005 reload behavior and provisional DEC-002 image-first behavior; outcomes match their authority. | Browser + manual |
+| TEST-021 | PRD-002, PRD-003, PRD-004, PRD-008; UI-004, UI-006, UI-009, UI-AC-004 | Tab order is coherent; Enter/Space act exactly once; arrows work only within carousel; replay and sticker actions are separate from flip. Focus survives navigation and status announcements do not duplicate pronunciation. | Browser + screen reader |
+| TEST-022 | PRD-004, PRD-008; UI-001, UI-007, UI-009 | Targets at least 48 x 48 px, including stickers; distinct controls separated at least 8 px, text contrast 4.5:1 normal/3:1 large, meaningful UI/focus 3:1. Focus is visible/unclipped; errors/actions have non-color cues. | Measurements + manual |
+| TEST-023 | PRD-002, PRD-003, PRD-004, PRD-008; UI-008, UI-009, UI-AC-004 | Normal flip/slide duration is 200 ms each within timer/render tolerance recorded by the test. Reduced-motion mode removes spatial card and sticker animation, commits state, preserves audio semantics, and never leaves controls locked. | Browser |
+| TEST-024 | PRD-004, PRD-008; UI-AC-001, UI-AC-002, UI-AC-003, UI-AC-004, UI-AC-005, UI-AC-006, UI-AC-007 | Execute all seven UI scenarios with actual pointer and keyboard input, including selected DEC-005 reload behavior, provisional DEC-002 image-first behavior, and sticker collection; outcomes match their authority. | Browser + manual |
 
 The proposed CSS-pixel range is not evidence that every physical device or
 WebView is supported. Confirm devices, fonts, directionality, and assistive
@@ -135,8 +136,10 @@ UI-001, UI-005; contract section 7.
    on the valid fixture. No attempted external calls or `NETGUARD_BLOCK` entries
    are allowed during loading or the full session.
 5. Reveal/replay each card; browse both directions and wrap. Verify every
-  written word, image, and pronunciation; test background/return, reload, and
-  app restart, confirming saved card and side restore for the same user/content.
+  written word, image, and pronunciation; trigger and collect a sticker, then
+  verify its image and saved collection. Test background/return, reload, and
+  app restart, confirming saved card, side, and sticker collection restore for
+  the same user/content.
 6. Confirm no bridge post attempts/errors outside the container; in-container
    verify approved milestones in diagnostic logs.
 7. With Curious Learning, verify offline event storage, payload deduplication,
@@ -212,6 +215,7 @@ Before initial approval and after revisions:
 | PRD-005 | DEV-002, DEV-003, DEV-004, DEV-005, DEV-011, DEV-013 | UI-005 | TEST-002 through TEST-005, TEST-013, TEST-014, TEST-017, TEST-025 |
 | PRD-006 | DEV-001, DEV-002, DEV-003, DEV-013 | UI-002, UI-005 | TEST-001, TEST-002, TEST-003, TEST-017, TEST-026 |
 | PRD-007 | DEV-003, DEV-011, DEV-012, DEV-013 | UI-005 | TEST-003, TEST-014 through TEST-017, TEST-025 |
+| PRD-008 | DEV-014 | UI-009 | TEST-017, TEST-025, TEST-030 |
 
 For each execution record actual command/procedure, artifact/fixture version,
 environment/device, result (`Pass`, `Fail`, `Blocked`, `Not run`, or justified
@@ -222,6 +226,8 @@ task may validate TEST-029 without claiming any game case passed.
 
 ## Change Log
 
+2026-11-23 — Maria Lande (with Copilot) — Updated sticker verification for card-bounded placement that may overlap the target word.
+2026-11-23 — Maria Lande (with Copilot) — Added package, offline-rendering, collection, and persistence verification for approved stickers.
 2026-11-04 — Maria Lande (with Copilot) — Clarified that `flashcard` is the current pre-CMS reporting identifier and must be reconfirmed before upload.
 2026-11-04 — Maria Lande (with Copilot) — Added the resolved Layout A package paths and executable archive/file-origin verification while retaining external release blockers.
 2026-11-02 — Maria Lande (with Copilot) — Retargeted small-deck and progress-restoration tests to separate UI acceptance scenarios.

@@ -44,12 +44,14 @@ export function useStickerSpawn(
 export async function getSpawnedSticker(
   shouldSpawn: boolean,
   collectedIds: ReadonlySet<string>,
+  language: string,
+  signal: AbortSignal,
 ): Promise<Sticker | null> {
   if (!shouldSpawn) {
     return null
   }
 
-  const pool = await loadStickerPool()
+  const pool = await loadStickerPool(language, signal)
   if (pool.length === 0) {
     return null
   }

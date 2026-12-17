@@ -81,10 +81,28 @@ function App({ deckUrl, language }: AppProps = {}) {
     hasAllStickersCollected,
   } = useStickerCollection(stickerStorageKey)
 
-  // Load sticker pool on app init
+  const stickerLanguage = state.status === 'ready' ? state.result.deck.language : null
+
   useEffect(() => {
-    loadStickerPool().then(setStickerPool)
-  }, [])
+    if (!stickerLanguage) {
+      setStickerPool([])
+      return
+    }
+
+    const controller = new AbortController()
+    void loadStickerPool(stickerLanguage, controller.signal)
+      .then(setStickerPool)
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error('Sticker collection is unavailable.', {
+            category: 'sticker_pool',
+            error: error instanceof Error ? error.message : 'Sticker pool could not be loaded.',
+          })
+        }
+      })
+
+    return () => controller.abort()
+  }, [stickerLanguage])
 
   const toggleFace = useCallback(() => {
     if (state.status !== 'ready' || isTransitionLocked()) return
@@ -115,24 +133,18 @@ function App({ deckUrl, language }: AppProps = {}) {
         if (shouldSpawn) {
           const selectedSticker = selectRandomSticker(stickerPool, collectedIds)
           if (selectedSticker) {
-            setActiveSticker(selectedSticker)
-            resetFlipsCounter()
-            
-            // Calculate position after a small delay to ensure DOM is updated
-            setTimeout(() => {
-              const cardElement = document.querySelector('.card-main')
-              const wordElement = document.querySelector('.card-word')
-              const controls = document.querySelectorAll('.audio-replay')
-              
-              if (cardElement instanceof HTMLElement && wordElement instanceof HTMLElement) {
-                const position = calculateStickerPosition(
-                  cardElement,
-                  wordElement,
-                  Array.from(controls).filter((el): el is HTMLElement => el instanceof HTMLElement),
-                )
-                setStickerPosition(position)
-              }
-            }, 50)
+            const cardElement = document.querySelector('.card-main')
+            const position = cardElement instanceof HTMLElement
+              ? calculateStickerPosition(cardElement)
+              : null
+            if (position) {
+              setActiveSticker(selectedSticker)
+              resetFlipsCounter()
+              setStickerPosition(position)
+            } else {
+              console.error('Sticker placement is unavailable.', { category: 'sticker_placement' })
+              incrementFlipsCounter()
+            }
           }
         } else {
           incrementFlipsCounter()

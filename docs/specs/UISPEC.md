@@ -3,13 +3,13 @@
 | | |
 | --- | --- |
 | **Title** | Flashcards - User Interface Specification |
-| **Status** | Approved - version 0.1.6; open presentation and release decisions remain recorded |
-| **Version** | 0.1.6 |
-| **Last updated** | 2026-11-02 |
+| **Status** | Approved - version 0.3.0; open presentation and release decisions remain recorded |
+| **Version** | 0.3.0 |
+| **Last updated** | 2026-11-23 |
 | **Owner/Author** | Maria Lande (with Copilot) |
 
-> Product authority: [PRD](PRD.md), approved version 1.1.1.
-> Behavior authority: [DEVSPEC](DEVSPEC.md), approved version 0.1.6.
+> Product authority: [PRD](PRD.md), approved version 1.2.0.
+> Behavior authority: [DEVSPEC](DEVSPEC.md), approved version 0.5.0.
 > This document defines presentation, accessibility, and observable acceptance,
 > not alternative system behavior. Its defined UI targets are approved; open
 > presentation and release decisions remain recorded below.
@@ -167,6 +167,19 @@ With `prefers-reduced-motion: reduce`, remove spatial flip/slide motion and
 commit the same state change immediately. Reduced motion must not leave the
 controls locked or alter audio and navigation semantics.
 
+### UI-009 - Sticker presentation
+
+**Trace:** PRD-008; DEV-014.
+
+When a sticker is awarded, show its local image within the word face; it may
+overlap the target word. Use a distinct, focusable
+collection action, separate from the card flip control, with a target of at
+least 48 x 48 CSS pixels and an accessible name based on the sticker. The first
+activation peels the sticker to the card center; the second collects it and
+updates the collection count. Keep the card and audio controls usable
+throughout. If reduced motion is enabled, complete each sticker transition
+without spatial motion.
+
 ## 5. Observable acceptance scenarios
 
 Each scenario inherits the traced `UI-*` definitions and DEVSPEC behavior;
@@ -238,6 +251,18 @@ When the activity opens
 Then the first card is shown on its image side under DEC-002
 ```
 
+### UI-AC-007 - Sticker collection
+
+```gherkin
+Given the ready card has an available sticker
+When the learner reveals its word
+Then the sticker image is visible within the word face and may overlap the word
+And the replay control remains usable
+When the learner activates the sticker twice
+Then the sticker is added to the collection and the count updates
+And the collection remains available after reload for the same container user
+```
+
 ## 6. Approval and unresolved presentation questions
 
 The accessibility/layout values and playful-soft visual direction are
@@ -251,6 +276,8 @@ reporting milestone.
 
 ## Change Log
 
+2026-11-23 — Maria Lande (with Copilot) — Allowed sticker placement anywhere within the word face, including over the target word.
+2026-11-23 — Maria Lande (with Copilot) — Added approved sticker presentation and collection acceptance requirements.
 2026-11-02 — Maria Lande (with Copilot) — Selected the playful-soft visual direction while retaining the approved accessibility and card-boundary targets.
 2026-11-02 — Maria Lande (with Copilot) — Split small-deck and progress-restoration UI acceptance into separate scenarios.
 2026-11-02 — Maria Lande (with Copilot) — Updated UI acceptance to restore the last viewed card and face across reloads and app restarts.

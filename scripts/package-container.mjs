@@ -105,11 +105,20 @@ export async function packageContainer(
   for (const language of config.languages) {
     const prefix = `lang/${language}/`
     const deckPath = `${prefix}deck.json`
+    const stickersPath = `${prefix}stickers.json`
     const languagePaths = allFiles.filter(
-      (path) => path === deckPath || path.startsWith(`${prefix}audios/`),
+      (path) =>
+        path === deckPath ||
+        path === stickersPath ||
+        path.startsWith(`${prefix}audios/`) ||
+        path.startsWith(`${prefix}stickers/`),
     )
-    if (!languagePaths.includes(deckPath) || !languagePaths.some((path) => path.startsWith(`${prefix}audios/`))) {
-      throw new Error(`Language ${language} must include deck.json and pronunciation audio.`)
+    if (
+      !languagePaths.includes(deckPath) ||
+      !languagePaths.includes(stickersPath) ||
+      !languagePaths.some((path) => path.startsWith(`${prefix}audios/`))
+    ) {
+      throw new Error(`Language ${language} must include deck.json, stickers.json, and pronunciation audio.`)
     }
 
     const deck = JSON.parse(await readFile(resolve(distDirectory, ...deckPath.split('/')), 'utf8'))
@@ -120,6 +129,45 @@ export async function packageContainer(
       }
       if (!languagePathSet.has(card.audio)) {
         throw new Error(`Audio is not in the ${language} archive: ${card.audio}`)
+      }
+    }
+
+    const stickers = JSON.parse(await readFile(resolve(distDirectory, ...stickersPath.split('/')), 'utf8'))
+    if (!Array.isArray(stickers) || stickers.length === 0) {
+      throw new Error(`Language ${language} must define a non-empty sticker pool.`)
+    }
+
+    const stickerIds = new Set()
+    for (const sticker of stickers) {
+      if (
+        !sticker ||
+        typeof sticker.id !== 'string' ||
+        !sticker.id.trim() ||
+        stickerIds.has(sticker.id) ||
+        typeof sticker.name !== 'string' ||
+        !sticker.name.trim() ||
+        typeof sticker.imageSrc !== 'string'
+      ) {
+        throw new Error(`Language ${language} contains an invalid sticker entry.`)
+      }
+
+      stickerIds.add(sticker.id)
+      const stickerImagePrefix = `${prefix}stickers/`
+      const imageName = sticker.imageSrc.slice(stickerImagePrefix.length)
+      if (
+        !sticker.imageSrc.startsWith(stickerImagePrefix) ||
+        !/^[a-z0-9-]+\.svg$/i.test(imageName) ||
+        !languagePathSet.has(sticker.imageSrc)
+      ) {
+        throw new Error(`Sticker image is missing or unsafe: ${sticker.imageSrc}`)
+      }
+
+      const svgContent = await readFile(
+        resolve(distDirectory, ...sticker.imageSrc.split('/')),
+        'utf8',
+      )
+      if (!/^\s*(?:<\?xml[\s\S]*?\?>\s*)?<svg(?:\s|\/?>)/i.test(svgContent)) {
+        throw new Error(`Sticker image is not a valid SVG: ${sticker.imageSrc}`)
       }
     }
 

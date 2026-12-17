@@ -1,7 +1,45 @@
-import { describe, it, expect, vi } from 'vitest'
-import { selectRandomSticker } from './stickers'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { loadStickerPool, selectRandomSticker } from './stickers'
 
 describe('stickers', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('loads and validates the selected language sticker pool', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify([
+        { id: 'star', name: 'Star', imageSrc: 'lang/testpool/stickers/star.svg' },
+      ]),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pool = await loadStickerPool('testpool', new AbortController().signal)
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      new URL('lang/testpool/stickers.json', document.baseURI).href,
+      expect.objectContaining({ redirect: 'error' }),
+    )
+    expect(pool).toEqual([
+      { id: 'star', name: 'Star', imageSrc: 'lang/testpool/stickers/star.svg' },
+    ])
+  })
+
+  it('rejects unsafe sticker image paths instead of accepting them', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify([
+        { id: 'star', name: 'Star', imageSrc: 'lang/testunsafe/stickers/../star.svg' },
+      ]),
+    }))
+
+    await expect(
+      loadStickerPool('testunsafe', new AbortController().signal),
+    ).rejects.toThrow(/unsafe image path/)
+  })
+
   describe('selectRandomSticker', () => {
     const mockPool = [
       { id: 'sticker-1', name: 'First', imageSrc: 'first.png' },

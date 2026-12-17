@@ -1,3 +1,13 @@
+.card-main {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  max-width: min(20rem, 80vw);
+  height: min(25rem, 60svh);
+  aspect-ratio: 4 / 5;
+  min-height: 9rem;
+}
+
 .card-box {
   box-sizing: border-box;
   display: grid;
@@ -19,6 +29,15 @@
   cursor: pointer;
   perspective: 1000px;
   -webkit-tap-highlight-color: transparent;
+}
+
+.card-main > .card-box {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
 }
 
 .card-box:focus-visible {

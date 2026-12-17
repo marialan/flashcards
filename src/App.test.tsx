@@ -110,6 +110,13 @@ describe('App', () => {
             card_order: ['sat'],
           }),
       })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify([
+          { id: 'star', name: 'Star', imageSrc: 'lang/english/stickers/star.svg' },
+        ]),
+      })
     vi.stubGlobal('fetch', fetchMock)
     vi.stubGlobal('Image', class {
       onload: (() => void) | null = null
@@ -128,7 +135,7 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByRole('status', { name: /Card \d+ of 1/ })).toBeVisible()
     })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('shows loading feedback and aborts an obsolete request on unmount', async () => {

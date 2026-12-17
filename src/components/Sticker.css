@@ -1,4 +1,6 @@
 .sticker {
+  appearance: none;
+  box-sizing: border-box;
   position: absolute;
   width: 60px;
   height: 60px;
@@ -10,8 +12,16 @@
   border: 3px solid white;
   border-radius: 50%;
   background: white;
+  padding: 0;
+  color: inherit;
+  font: inherit;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   pointer-events: none;
+}
+
+.sticker:focus-visible {
+  outline: 3px solid #9a5b00;
+  outline-offset: 3px;
 }
 
 .sticker-image {
@@ -63,6 +73,7 @@
 
 /* Centered state - ready for second tap */
 .sticker-centered {
+  transition: transform 0.2s ease-out;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -129,4 +140,22 @@
   font-size: 10px;
   position: absolute;
   animation: particleFloat 0.7s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-attached,
+  .sticker-peeling,
+  .sticker-centered::after {
+    animation: none;
+  }
+
+  .sticker-flying-to-center,
+  .sticker-centered,
+  .sticker-collecting {
+    transition: none !important;
+  }
+
+  .sticker-particle {
+    display: none;
+  }
 }

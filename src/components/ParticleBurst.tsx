@@ -52,6 +52,8 @@ function ParticleBurst({ x, y, onComplete }: ParticleBurstProps) {
         return (
           <div
             key={particle.id}
+            className="sticker-particle"
+            aria-hidden="true"
             style={{
               position: 'fixed',
               left: `${x}px`,

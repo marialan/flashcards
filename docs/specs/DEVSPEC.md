@@ -3,12 +3,12 @@
 | | |
 | --- | --- |
 | **Title** | Flashcards - Development Specification |
-| **Status** | Approved - version 0.4.0; DEC-008 event semantics and release blockers remain recorded |
-| **Version** | 0.4.0 |
-| **Last updated** | 2026-11-04 |
+| **Status** | Approved - version 0.5.0; DEC-008 event semantics and release blockers remain recorded |
+| **Version** | 0.5.0 |
+| **Last updated** | 2026-11-23 |
 | **Owner/Author** | Maria Lande (with Copilot) |
 
-> Product authority: [PRD](PRD.md), approved version 1.1.1.
+> Product authority: [PRD](PRD.md), approved version 1.2.0.
 > Integration authority: [Curious Reader contract](../third-party-game-spec.md),
 > version 1.8. This document defines target system behavior and architecture,
 > and records a staged implementation plan; it does not describe an existing
@@ -312,11 +312,28 @@ Follow the approved Layout A mapping in `container.config.json`: engine slug
 `flashcard`, language `english`, and no core tier. Produce
 `flashcard-core.zip` with root `index.html`, runtime files, and shared
 `assets/`, but no `lang/`; produce `flashcard-lang-english.zip` with only
-`lang/english/deck.json` and referenced `lang/english/audios/`. The deck's
-shared image references resolve from the engine archive. Archives must merge
-without overwrites; language audio follows DEV-002. Validate paths and media
-before packaging. Successful local packaging does not replace approved content,
-target-WebView, reporting, or release verification.
+`lang/english/deck.json`, `lang/english/stickers.json`, referenced
+`lang/english/audios/`, and sticker SVGs under `lang/english/stickers/`. The
+deck's shared image references resolve from the engine archive. Archives must
+merge without overwrites; language audio and sticker paths follow DEV-002.
+Validate paths and media before packaging. Successful local packaging does not
+replace approved content, target-WebView, reporting, or release verification.
+
+### DEV-014 - Offline sticker collection (PRD-008)
+
+Load the selected language's local `stickers.json` with bounded same-origin
+requests; on `file:`, use XMLHttpRequest and accept successful status 0 or 200.
+Validate the non-empty pool, unique IDs, names, and normalized relative SVG
+paths under `lang/<language>/stickers/` before use. Do not fetch remote
+resources. A sticker-pool or sticker-image failure is diagnosed locally and
+must not block card loading, audio, flipping, or navigation.
+
+On a word reveal, offer an uncollected sticker with 5% probability; after ten
+consecutive reveals without a sticker, the next word reveal is guaranteed to
+offer one. The learner taps once to peel it to the card center and taps again
+to collect it. Persist collected IDs and the non-drop count under the
+container-user-and-language-scoped key from DEV-009. Collection never changes
+deck position or learning state.
 
 ## 9. Completion and change control
 
@@ -332,6 +349,7 @@ acceptance together; do not silently change them in code.
 
 ## Change Log
 
+2026-11-23 — Maria Lande (with Copilot) — Added approved offline sticker-pool loading, validation, collection, and language-package behavior.
 2026-11-04 — Maria Lande (with Copilot) — Set the pre-CMS reporting identifier to `flashcard`, explicitly allowing revision before upload while leaving event semantics blocked.
 2026-11-04 — Maria Lande (with Copilot) — Resolved DEC-007 as Layout A with the flashcard engine slug, English language lookup, and separate engine/language archives.
 2026-11-02 — Maria Lande (with Copilot) — Approved automatic English fixture loading for local development only while preserving production launch selection and integration blockers.

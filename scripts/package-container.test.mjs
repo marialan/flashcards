@@ -14,11 +14,13 @@ test('creates clean Layout A engine and language archives', async () => {
   try {
     await mkdir(resolve(distDirectory, 'assets', 'images'), { recursive: true })
     await mkdir(resolve(distDirectory, 'lang', 'english', 'audios'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'stickers'), { recursive: true })
     await writeFile(resolve(distDirectory, 'index.html'), '<div id="root"></div>')
     await writeFile(resolve(distDirectory, 'assets', 'images', 'one.png'), Buffer.from([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
     ]))
     await writeFile(resolve(distDirectory, 'lang', 'english', 'audios', 'one.mp3'), 'ID3')
+    await writeFile(resolve(distDirectory, 'lang', 'english', 'stickers', 'star.svg'), '<svg/>')
     await writeFile(
       resolve(distDirectory, 'lang', 'english', 'deck.json'),
       JSON.stringify({
@@ -32,6 +34,10 @@ test('creates clean Layout A engine and language archives', async () => {
         }],
         card_order: ['one'],
       }),
+    )
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'stickers.json'),
+      JSON.stringify([{ id: 'star', name: 'Star', imageSrc: 'lang/english/stickers/star.svg' }]),
     )
 
     const archives = await packageContainer(distDirectory, outputDirectory, {
@@ -53,6 +59,8 @@ test('creates clean Layout A engine and language archives', async () => {
     assert.deepEqual(Object.keys(language).sort(), [
       'lang/english/audios/one.mp3',
       'lang/english/deck.json',
+      'lang/english/stickers.json',
+      'lang/english/stickers/star.svg',
     ])
     assert.equal(Object.keys(engine).some((path) => path in language), false)
   } finally {
@@ -67,8 +75,10 @@ test('rejects a package with a missing referenced media file', async () => {
   try {
     await mkdir(resolve(distDirectory, 'assets'), { recursive: true })
     await mkdir(resolve(distDirectory, 'lang', 'english', 'audios'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'stickers'), { recursive: true })
     await writeFile(resolve(distDirectory, 'index.html'), '<div id="root"></div>')
     await writeFile(resolve(distDirectory, 'lang', 'english', 'audios', 'one.mp3'), 'ID3')
+    await writeFile(resolve(distDirectory, 'lang', 'english', 'stickers', 'star.svg'), '<svg/>')
     await writeFile(
       resolve(distDirectory, 'lang', 'english', 'deck.json'),
       JSON.stringify({
@@ -83,6 +93,10 @@ test('rejects a package with a missing referenced media file', async () => {
         card_order: ['one'],
       }),
     )
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'stickers.json'),
+      JSON.stringify([{ id: 'star', name: 'Star', imageSrc: 'lang/english/stickers/missing.svg' }]),
+    )
 
     await assert.rejects(
       packageContainer(distDirectory, resolve(root, 'packages'), {
@@ -92,6 +106,99 @@ test('rejects a package with a missing referenced media file', async () => {
         languages: ['english'],
       }),
       /Missing image asset/,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('rejects a package with a missing sticker image', async () => {
+  const root = await mkdtemp(resolve(tmpdir(), 'flashcards-package-sticker-'))
+  const distDirectory = resolve(root, 'dist')
+
+  try {
+    await mkdir(resolve(distDirectory, 'assets', 'images'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'audios'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'stickers'), { recursive: true })
+    await writeFile(resolve(distDirectory, 'index.html'), '<div id="root"></div>')
+    await writeFile(resolve(distDirectory, 'assets', 'images', 'one.png'), Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]))
+    await writeFile(resolve(distDirectory, 'lang', 'english', 'audios', 'one.mp3'), 'ID3')
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'deck.json'),
+      JSON.stringify({
+        schema_version: 1,
+        language: 'english',
+        cards: [{
+          card_id: 'one',
+          target_word: 'one',
+          image: 'assets/images/one.png',
+          audio: 'lang/english/audios/one.mp3',
+        }],
+        card_order: ['one'],
+      }),
+    )
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'stickers.json'),
+      JSON.stringify([{ id: 'star', name: 'Star', imageSrc: 'lang/english/stickers/missing.svg' }]),
+    )
+
+    await assert.rejects(
+      packageContainer(distDirectory, resolve(root, 'packages'), {
+        layout: 'A',
+        engineSlug: 'flashcard',
+        subAppId: 'flashcard',
+        languages: ['english'],
+      }),
+      /Sticker image is missing or unsafe/,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('rejects sticker files whose bytes do not match the SVG extension', async () => {
+  const root = await mkdtemp(resolve(tmpdir(), 'flashcards-package-sticker-type-'))
+  const distDirectory = resolve(root, 'dist')
+
+  try {
+    await mkdir(resolve(distDirectory, 'assets', 'images'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'audios'), { recursive: true })
+    await mkdir(resolve(distDirectory, 'lang', 'english', 'stickers'), { recursive: true })
+    await writeFile(resolve(distDirectory, 'index.html'), '<div id="root"></div>')
+    await writeFile(resolve(distDirectory, 'assets', 'images', 'one.png'), Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]))
+    await writeFile(resolve(distDirectory, 'lang', 'english', 'audios', 'one.mp3'), 'ID3')
+    await writeFile(resolve(distDirectory, 'lang', 'english', 'stickers', 'star.svg'), 'not svg')
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'deck.json'),
+      JSON.stringify({
+        schema_version: 1,
+        language: 'english',
+        cards: [{
+          card_id: 'one',
+          target_word: 'one',
+          image: 'assets/images/one.png',
+          audio: 'lang/english/audios/one.mp3',
+        }],
+        card_order: ['one'],
+      }),
+    )
+    await writeFile(
+      resolve(distDirectory, 'lang', 'english', 'stickers.json'),
+      JSON.stringify([{ id: 'star', name: 'Star', imageSrc: 'lang/english/stickers/star.svg' }]),
+    )
+
+    await assert.rejects(
+      packageContainer(distDirectory, resolve(root, 'packages'), {
+        layout: 'A',
+        engineSlug: 'flashcard',
+        subAppId: 'flashcard',
+        languages: ['english'],
+      }),
+      /Sticker image is not a valid SVG/,
     )
   } finally {
     await rm(root, { recursive: true, force: true })

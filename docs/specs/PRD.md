@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | **Title** | Flashcards - Product Requirements Document |
-| **Status** | Approved - version 1.1.1; open decisions remain recorded |
-| **Version** | 1.1.1 |
-| **Last updated** | 2026-11-02 |
+| **Status** | Approved - version 1.2.0; open decisions remain recorded |
+| **Version** | 1.2.0 |
+| **Last updated** | 2026-11-23 |
 | **Owner/Author** | Maria Lande (with Copilot) |
 
 > This PRD draws its product intent from the
@@ -43,6 +43,7 @@ concept, its written name, and its pronunciation.
 
 - Connect pictured concepts to their written names and spoken pronunciation.
 - Encourage unrestricted repetition and learner-paced vocabulary exploration.
+- Offer optional, non-competitive sticker rewards for repeated exploration.
 - Make flipping and browsing discoverable without written instructions,
   including on small touch screens.
 - Keep the learning activity fully available offline within Curious Reader.
@@ -64,6 +65,7 @@ blocking open decisions and approved downstream specifications.
 | PRD-005 | Support reliable use without connectivity after content is installed. | The complete core activity, including images and pronunciation audio, remains available in Curious Reader with the device offline. |
 | PRD-006 | Allow vocabulary and language content to vary while preserving the same learning activity. | The game can present a supplied deck in its defined order with language-appropriate images, words, and audio; launch languages and content require separate approval. |
 | PRD-007 | Fit the Curious Reader delivery and usage-reporting context. | The activity can be delivered within the container under its published contract, and required usage reporting does not interrupt learning or require a separate learner account. |
+| PRD-008 | Offer optional collectible stickers as encouragement for repeated exploration. | Word reveals can award locally supplied stickers; learners can collect and revisit them across sessions for their own container identity, without scoring, blocking, or network access. |
 
 ## 3. Personas
 
@@ -94,6 +96,8 @@ including small screens, in low-connectivity environments.
 6. A container integrator installs the game and its content, launches it
    inside Curious Reader offline, and verifies that the activity and required
    usage reporting work without interrupting learning.
+7. A learner sometimes receives a sticker after revealing a word, peels it
+   from the card, and adds it to their locally saved sticker collection.
 
 ## 5. KPIs / success signals
 
@@ -142,7 +146,7 @@ are not fixed by this draft.
 
 ## 7. Non-goals
 
-- Quizzes, answer checking, scores, rewards, leaderboards, or timed challenges.
+- Quizzes, answer checking, scores, competitive rewards, leaderboards, or timed challenges.
 - Adaptive difficulty, spaced repetition, or personalized learning paths.
 - Learner registration, social features, or a caregiver/teacher dashboard.
 - In-game deck authoring, content downloads, or language selection.
@@ -208,5 +212,6 @@ current Curious Reader web-game delivery contract.
 
 ## Change Log
 
+2026-11-23 — Maria Lande (with Copilot) — Approved optional offline collectible stickers as encouragement for repeated exploration.
 2026-11-02 — Maria Lande (with Copilot) — Added restoration of each learner's last viewed card and face across reloads and app restarts.
 2026-10-28 — Maria Lande (with Copilot) — Approved the first version of the Flashcards PRD with open decisions recorded.

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { StickerCollectionState } from '../data/stickers'
 import { readStickerCollection, saveStickerCollection } from '../progress/progress'
 
@@ -14,27 +14,11 @@ interface UseStickerCollectionResult {
 export function useStickerCollection(
   storageKey: string | null,
 ): UseStickerCollectionResult {
-  const [state, setState] = useState<StickerCollectionState>(() => {
-    if (!storageKey) {
-      return {
-        collectedStickerIds: [],
-        flipsSinceLastSticker: 0,
-      }
-    }
+  const [state, setState] = useState<StickerCollectionState>(() => loadCollection(storageKey))
 
-    const saved = readStickerCollection(storageKey)
-    if (saved) {
-      return {
-        collectedStickerIds: saved.collectedStickerIds,
-        flipsSinceLastSticker: saved.flipsSinceLastSticker,
-      }
-    }
-
-    return {
-      collectedStickerIds: [],
-      flipsSinceLastSticker: 0,
-    }
-  })
+  useEffect(() => {
+    setState(loadCollection(storageKey))
+  }, [storageKey])
 
   const markStickerCollected = useCallback(
     (stickerId: string) => {
@@ -101,5 +85,27 @@ export function useStickerCollection(
     resetFlipsCounter,
     incrementFlipsCounter,
     hasAllStickersCollected,
+  }
+}
+
+function loadCollection(storageKey: string | null): StickerCollectionState {
+  if (!storageKey) {
+    return {
+      collectedStickerIds: [],
+      flipsSinceLastSticker: 0,
+    }
+  }
+
+  const saved = readStickerCollection(storageKey)
+  if (saved) {
+    return {
+      collectedStickerIds: saved.collectedStickerIds,
+      flipsSinceLastSticker: saved.flipsSinceLastSticker,
+    }
+  }
+
+  return {
+    collectedStickerIds: [],
+    flipsSinceLastSticker: 0,
   }
 }

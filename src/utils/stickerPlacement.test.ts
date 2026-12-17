@@ -1,121 +1,51 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { calculateStickerPosition } from './stickerPlacement'
 
-describe('stickerPlacement', () => {
-  let cardElement: HTMLElement
-  let wordElement: HTMLElement
-  let controlElement: HTMLElement
+function cardWithSize(width: number, height: number): HTMLElement {
+  const card = document.createElement('div')
+  vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, width, height),
+  )
+  return card
+}
 
-  beforeEach(() => {
-    // Create mock DOM elements with getBoundingClientRect
-    cardElement = document.createElement('div')
-    cardElement.className = 'card-main'
-    Object.defineProperty(cardElement, 'getBoundingClientRect', {
-      value: () => ({
-        top: 0,
-        left: 0,
-        width: 320,
-        height: 400,
-        right: 320,
-        bottom: 400,
-      }),
-    })
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
-    wordElement = document.createElement('div')
-    wordElement.className = 'card-word'
-    Object.defineProperty(wordElement, 'getBoundingClientRect', {
-      value: () => ({
-        top: 180,
-        left: 60,
-        width: 200,
-        height: 40,
-        right: 260,
-        bottom: 220,
-      }),
-    })
+describe('calculateStickerPosition', () => {
+  it('can place a sticker over the center of the card', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
 
-    controlElement = document.createElement('button')
-    Object.defineProperty(controlElement, 'getBoundingClientRect', {
-      value: () => ({
-        top: 350,
-        left: 140,
-        width: 40,
-        height: 40,
-        right: 180,
-        bottom: 390,
-      }),
+    expect(calculateStickerPosition(cardWithSize(320, 400))).toEqual({
+      x: 130,
+      y: 170,
+      rotation: 0,
     })
   })
 
-  describe('calculateStickerPosition', () => {
-    it('returns a valid position within card bounds', () => {
-      const position = calculateStickerPosition(cardElement, wordElement, [controlElement])
-      expect(position.x).toBeGreaterThanOrEqual(8)
-      expect(position.x + 60).toBeLessThanOrEqual(320 - 8)
-      expect(position.y).toBeGreaterThanOrEqual(8)
-      expect(position.y + 60).toBeLessThanOrEqual(400 - 8)
-    })
+  it.each([0, 0.999999])('keeps stickers inside the card at random value %s', (random) => {
+    vi.spyOn(Math, 'random').mockReturnValue(random)
 
-    it('returns a rotation between -15 and 15 degrees', () => {
-      const position = calculateStickerPosition(cardElement, wordElement, [controlElement])
-      expect(position.rotation).toBeGreaterThanOrEqual(-15)
-      expect(position.rotation).toBeLessThanOrEqual(15)
-    })
+    const position = calculateStickerPosition(cardWithSize(320, 400))
+    expect(position).not.toBeNull()
+    expect(position!.x).toBeGreaterThanOrEqual(8)
+    expect(position!.x + 60).toBeLessThanOrEqual(312)
+    expect(position!.y).toBeGreaterThanOrEqual(8)
+    expect(position!.y + 60).toBeLessThanOrEqual(392)
+    expect(position!.rotation).toBeGreaterThanOrEqual(-15)
+    expect(position!.rotation).toBeLessThanOrEqual(15)
+  })
 
-    it('avoids word element bounds', () => {
-      // Word is at (60, 180) with size (200, 40)
-      // Sticker should not overlap this area +20px buffer
-      const position = calculateStickerPosition(cardElement, wordElement, [controlElement])
-      const wordLeft = 60 - 20
-      const wordRight = 260 + 20
-      const wordTop = 180 - 20
-      const wordBottom = 220 + 20
+  it('fits a sticker without rotation when the card is too small for padding', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    expect(calculateStickerPosition(cardWithSize(60, 60))).toEqual({ x: 0, y: 0, rotation: 0 })
+    expect(calculateStickerPosition(cardWithSize(75, 400))).toEqual({ x: 7.5, y: 7.5, rotation: 0 })
+    expect(calculateStickerPosition(cardWithSize(76, 76))).toMatchObject({ x: 8, y: 8 })
+  })
 
-      const stickerRight = position.x + 60
-      const stickerBottom = position.y + 60
-
-      // Either sticker is to the left, right, above, or below the word area
-      const doesNotOverlap = 
-        stickerRight < wordLeft || 
-        position.x > wordRight || 
-        stickerBottom < wordTop || 
-        position.y > wordBottom
-
-      expect(doesNotOverlap).toBe(true)
-    })
-
-    it('avoids control element bounds', () => {
-      // Control is at (140, 350) with size (40, 40)
-      const position = calculateStickerPosition(cardElement, wordElement, [controlElement])
-      const controlLeft = 140 - 8
-      const controlRight = 180 + 8
-      const controlTop = 350 - 8
-      const controlBottom = 390 + 8
-
-      const stickerRight = position.x + 60
-      const stickerBottom = position.y + 60
-
-      const doesNotOverlap = 
-        stickerRight < controlLeft || 
-        position.x > controlRight || 
-        stickerBottom < controlTop || 
-        position.y > controlBottom
-
-      expect(doesNotOverlap).toBe(true)
-    })
-
-    it('handles null word element', () => {
-      const position = calculateStickerPosition(cardElement, null, [controlElement])
-      expect(position).toBeDefined()
-      expect(position.x).toBeGreaterThanOrEqual(8)
-      expect(position.y).toBeGreaterThanOrEqual(8)
-    })
-
-    it('handles empty control list', () => {
-      const position = calculateStickerPosition(cardElement, wordElement, [])
-      expect(position).toBeDefined()
-      expect(position.x).toBeGreaterThanOrEqual(8)
-      expect(position.y).toBeGreaterThanOrEqual(8)
-    })
+  it('reports when the card cannot fit a sticker', () => {
+    expect(calculateStickerPosition(cardWithSize(59, 400))).toBeNull()
+    expect(calculateStickerPosition(cardWithSize(320, 59))).toBeNull()
   })
 })
